@@ -135,6 +135,7 @@ export default defineConfig({
     ],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
+      "unicorn/filename-case": ["error", { case: "kebabCase" }],
     },
   },
   fmt: {

@@ -19,3 +19,7 @@ JS/TS only; Rust uses `cargo`.
   - `package.json` scripts: `vp run <script>`.
   - Binaries: `vp exec <bin>` for installed ones, `vp dlx <pkg>` for one-off packages.
 - **Tauri:** run the CLI with `vp exec tauri <command>` (no `tauri` script). In `tauri.conf.json`, set `beforeDevCommand` to `vp dev` and `beforeBuildCommand` to `vp build`, not `vp run …`. Tauri commands that call pnpm themselves (such as `tauri add`) are fine.
+
+## Conventions
+
+- **File and directory names are kebab-case**, React components included (`theme-provider.tsx`, `app.tsx`). Rename generated files that arrive otherwise, such as a template's `App.tsx`. Exceptions are only names another tool dictates: Rust `snake_case` modules, `Cargo.toml`/`Cargo.lock`, Tauri's generated `src-tauri/icons/`, and uppercase repo docs like `AGENTS.md`. Oxlint's `unicorn/filename-case` enforces it for TS/JS in `vp check`.
