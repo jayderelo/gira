@@ -22,4 +22,4 @@ JS/TS only; Rust uses `cargo`.
 
 ## Conventions
 
-- **File and directory names are kebab-case**, React components included (`theme-provider.tsx`, `app.tsx`). Rename generated files that arrive otherwise, such as a template's `App.tsx`. Exceptions are only names another tool dictates: Rust `snake_case` modules, `Cargo.toml`/`Cargo.lock`, Tauri's generated `src-tauri/icons/`, and uppercase repo docs like `AGENTS.md`. Oxlint's `unicorn/filename-case` enforces it for TS/JS in `vp check`.
+- **kebab-case file names**, except where a tool dictates otherwise (Rust modules, `Cargo.toml`, `AGENTS.md`). Enforced for TS/JS by `vp check`.
