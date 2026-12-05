@@ -146,6 +146,21 @@ function DialogDescription({
   )
 }
 
+function DialogShortcut({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.DialogShortcut>) {
+  return (
+    <DialogPrimitive.DialogShortcut
+      className={cn(
+        "ml-auto font-sans text-[0.625rem] tracking-widest text-muted-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export {
   Dialog,
   DialogClose,
@@ -154,6 +169,7 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
+  DialogShortcut,
   DialogTitle,
   DialogTrigger,
 }

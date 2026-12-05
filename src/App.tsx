@@ -1,12 +1,5 @@
 import * as React from "react"
-import {
-  InboxIcon,
-  KanbanSquareIcon,
-  ListIcon,
-  SearchIcon,
-  SettingsIcon,
-  UserIcon,
-} from "lucide-react"
+import { InboxIcon, SearchIcon, SettingsIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -25,9 +18,11 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogShortcut,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
@@ -52,32 +47,27 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { isCommandPaletteShortcut } from "@/lib/shortcuts"
+import { isViewId, views, type ViewId } from "@/views"
 
-const views = [
-  { id: "board", label: "Board", icon: KanbanSquareIcon },
-  { id: "backlog", label: "Backlog", icon: ListIcon },
-  { id: "my-issues", label: "My Issues", icon: UserIcon },
-] as const
-
-type ViewId = (typeof views)[number]["id"]
+function ViewCommandItems() {
+  return views.map((view) => (
+    <CommandItem key={view.id} value={view.id} label={view.label}>
+      <view.icon />
+      {view.label}
+    </CommandItem>
+  ))
+}
 
 export function App() {
-  const [view, setView] = React.useState<ViewId>("board")
+  const [currentId, setCurrentId] = React.useState<ViewId>("board")
   const [paletteOpen, setPaletteOpen] = React.useState(false)
-  const current = views.find((v) => v.id === view) ?? views[0]
+  const current = views.find((view) => view.id === currentId) ?? views[0]
 
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (isCommandPaletteShortcut(event)) {
-        event.preventDefault()
-        setPaletteOpen((open) => !open)
-      }
+  const runCommand = (value: string) => {
+    if (isViewId(value)) {
+      setCurrentId(value)
     }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [])
+  }
 
   return (
     <SidebarProvider>
@@ -90,14 +80,14 @@ export function App() {
             <SidebarGroupLabel>Views</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {views.map((item) => (
-                  <SidebarMenuItem key={item.id}>
+                {views.map((view) => (
+                  <SidebarMenuItem key={view.id}>
                     <SidebarMenuButton
-                      isActive={item.id === view}
-                      onClick={() => setView(item.id)}
+                      isActive={view.id === currentId}
+                      onClick={() => setCurrentId(view.id)}
                     >
-                      <item.icon />
-                      <span>{item.label}</span>
+                      <view.icon />
+                      <span>{view.label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -112,15 +102,43 @@ export function App() {
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-4" />
           <h1 className="text-sm font-medium">{current.label}</h1>
-          <Button
-            variant="outline"
-            className="ml-auto"
-            onClick={() => setPaletteOpen(true)}
-          >
-            <SearchIcon data-icon="inline-start" />
-            Search
-            <kbd className="ml-2 text-muted-foreground">Ctrl K</kbd>
-          </Button>
+          <div className="ml-auto">
+            <CommandDialog
+              open={paletteOpen}
+              onOpenChange={setPaletteOpen}
+              trigger={
+                <DialogTrigger
+                  shortcut="mod+k"
+                  render={<Button variant="outline" />}
+                >
+                  <SearchIcon data-icon="inline-start" />
+                  Search
+                  <DialogShortcut />
+                </DialogTrigger>
+              }
+            >
+              <Command
+                onAction={(value) => {
+                  runCommand(value)
+                  setPaletteOpen(false)
+                }}
+              >
+                <CommandInput placeholder="Search issues and actions..." />
+                <CommandEmpty>No results.</CommandEmpty>
+                <CommandList>
+                  <CommandGroup heading="Go to">
+                    <ViewCommandItems />
+                  </CommandGroup>
+                  <CommandGroup heading="Actions">
+                    <CommandItem value="settings" label="Settings">
+                      <SettingsIcon />
+                      Settings
+                    </CommandItem>
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </CommandDialog>
+          </div>
         </header>
 
         <div className="flex flex-col gap-6 p-6">
@@ -154,8 +172,16 @@ export function App() {
                     without leaving the dialog. Escape closes it.
                   </DialogDescription>
                 </DialogHeader>
-                <Input placeholder="Site URL" aria-label="Site URL" />
-                <Input placeholder="Email" aria-label="Email" />
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="site-url">Site URL</FieldLabel>
+                    <Input id="site-url" type="url" />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <Input id="email" type="email" />
+                  </Field>
+                </FieldGroup>
                 <DialogFooter>
                   <DialogClose render={<Button variant="outline" />}>
                     Cancel
@@ -187,55 +213,18 @@ export function App() {
 
           <Command
             className="max-w-sm ring-1 ring-foreground/10"
-            onAction={(value) => setView(value as ViewId)}
+            onAction={runCommand}
           >
             <CommandInput placeholder="Inline command list..." />
+            <CommandEmpty>No results.</CommandEmpty>
             <CommandList>
-              <CommandEmpty>No results.</CommandEmpty>
               <CommandGroup heading="Views">
-                {views.map((item) => (
-                  <CommandItem key={item.id} value={item.id} label={item.label}>
-                    <item.icon />
-                    {item.label}
-                  </CommandItem>
-                ))}
+                <ViewCommandItems />
               </CommandGroup>
             </CommandList>
           </Command>
         </div>
       </SidebarInset>
-
-      <CommandDialog open={paletteOpen} onOpenChange={setPaletteOpen}>
-        <Command
-          onAction={(value) => {
-            if (views.some((v) => v.id === value)) {
-              setView(value as ViewId)
-            }
-            setPaletteOpen(false)
-          }}
-        >
-          <CommandInput placeholder="Search issues and actions..." />
-          <CommandList>
-            <CommandEmpty>No results.</CommandEmpty>
-            <CommandGroup heading="Go to">
-              {views.map((item) => (
-                <CommandItem key={item.id} value={item.id} label={item.label}>
-                  <item.icon />
-                  {item.label}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-            <CommandGroup heading="Actions">
-              <CommandItem value="settings" label="Settings">
-                <SettingsIcon />
-                Settings
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </CommandDialog>
     </SidebarProvider>
   )
 }
-
-export default App

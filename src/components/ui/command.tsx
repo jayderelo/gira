@@ -32,6 +32,7 @@ function Command({
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
+  trigger,
   children,
   className,
   showCloseButton = false,
@@ -39,12 +40,14 @@ function CommandDialog({
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string
   description?: string
+  trigger?: React.ReactNode
   className?: string
   showCloseButton?: boolean
   children: React.ReactNode
 }) {
   return (
     <Dialog {...props}>
+      {trigger}
       <DialogContent
         className={cn(
           "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
